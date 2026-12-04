@@ -31,6 +31,7 @@ function validate(text: string): string[] {
   if (text.trim() === "") errors.push("empty or whitespace only");
   if (text !== text.trim()) errors.push("leading or trailing whitespace");
   if (/[\r\n]/.test(text)) errors.push("must be a single line");
+  if (/\t/.test(text)) errors.push("tab character not allowed");
   if (/ {2,}/.test(text)) errors.push("double space");
   const chars = graphemeCount(text);
   if (chars < 1 || chars > MAX_CHARS) {
@@ -62,6 +63,18 @@ function selfTest(): void {
   const sample = "Friday: your oldest bag remembers you exist.";
   if (validate(sample).length > 0) {
     throw new Error("selfTest: valid sample was rejected");
+  }
+  // Subject guard (revision after first local test): the brief's first
+  // criterion is a horoscope for a crypto wallet covering next week, so
+  // the entry must carry a weekday frame and a wallet-life detail.
+  if (!/(monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week)/i.test(ENTRY)) {
+    throw new Error("selfTest: entry needs a horoscope time frame");
+  }
+  if (!/(airdrop|wallet|gas|token|claim)/i.test(ENTRY)) {
+    throw new Error("selfTest: entry needs a crypto-wallet detail");
+  }
+  if (validate("tab\tseparated words here.").length === 0) {
+    throw new Error("selfTest: should reject tab-separated text");
   }
 }
 
